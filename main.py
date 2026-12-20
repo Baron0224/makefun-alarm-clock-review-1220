@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Alarm-clock review entry: five stars, with receipts.
+"""Alarm-clock review entry v2: the worn button versus the shriek.
 
 Competition shape (sealed RULES gate):
     * The scorer runs this program and reads /output/entry.txt.
@@ -20,42 +20,51 @@ How the judge ranks reviews, most important first:
     5. Fresh, not the stock office-morning gag about hating
        Mondays.
 
-Candidate adjudication against those five criteria:
-    * Durability draft: "Five stars: I have thrown it at
-      the wall 214 times and it still wakes me, which is
-      more loyalty than most people show." The wall count
-      is specific, but it reads as a durability boast, not
-      a review of this clock's behaviour (criterion 3 is
-      only half met), and the loyalty tail explains the
-      joke instead of landing it (criterion 2).
-    * Installment draft: "Five stars: the snooze button
-      lets me pay for sleep in nine-minute installments."
-      Neat mechanism, but installments-for-sleep is a
-      familiar frame (criterion 5), and the clock itself
-      never appears doing anything (criterion 3).
-    * Glow-and-shriek draft, the winner: the review opens
-      with the verdict a review needs, then indicts this
-      exact clock three times — it glows all night
-      watching the sleeper, it shrieks at 6:30 like a
-      debt collector, and its snooze button only rents
-      nine minutes at a time. Each clause is a
-      judge-named detail (criterion 3), each carries its
-      own turn (criterion 2), and the rental metaphor
-      makes the sleeper a tenant in his own bed, which
-      is the fresh angle criterion 5 asks for.
+Why v1 is being replaced:
+    * v1 ("Five stars: it glows all night watching me sleep,
+      then shrieks at 6:30 like I owe it money; snooze only
+      rents me nine minutes at a time.") placed 627 of 4638
+      in round 2. The five entries ranked directly around it
+      are all built on the same nine-minutes mechanism:
+      "Nine Minutes' Parole", "Nine-Minute Ceasefire",
+      "Nine-Minute Installments", "Nine-Minute Lease". The
+      rental turn is saturated at exactly this band, so the
+      cap on v1 is the mechanism, not the wording. v2 keeps
+      the review form and the judge-named details but changes
+      the mechanism outright.
+
+Candidate adjudication against the five criteria:
+    * Past-me betrayal draft: "Five stars: past me set it
+      for 6:30, and present me has filed a formal complaint
+      against past me." Fresh, but the clock itself does
+      nothing in the line (criterion 3 is only half met):
+      the joke is about the sleeper's two selves, and any
+      clock could carry it.
+    * Alibi draft: "Five stars: it is the only witness who
+      can confirm I was asleep at 6:30, and it testifies
+      against me daily." The witness turn is neat, but the
+      snooze button and the shriek never appear, so the
+      line floats free of this exact clock (criterion 3).
+    * Worn-button draft, the winner: the snooze button is
+      worn smooth from years of half-asleep pressing, the
+      6:30 shriek is not worn at all, and the review scores
+      the contest between the sleeper and the clock in the
+      clock's favour. Both judge-named details carry the
+      joke (criterion 3), the worn-versus-unworn contrast
+      is the twist (criterion 2), and no nine-minute rental
+      frame appears anywhere (criterion 5).
 
 Why the winner's exact wording is locked:
     * "Five stars:" is review form in two words, so
       criterion 1 is met before the first joke.
-    * "glows all night watching me sleep" turns the
-      bedside glow into surveillance — the clock is
-      creepy before it is loud.
-    * "shrieks at 6:30 like I owe it money" gives the
-      shriek a motive: this clock collects.
-    * "snooze only rents me nine minutes at a time"
-      closes on the rental turn: the sleeper never owns
-      the extra sleep, he leases it, and the lease is
-      the punchline.
+    * "the snooze button is worn smooth" is a physical
+      detail only this clock's owner would know.
+    * "the 6:30 shriek is not" lands the contrast in four
+      words: one part of the clock is losing to use, the
+      other is not losing at all.
+    * "only one of us is winning, and it is not me" closes
+      on the scoreboard turn: the review admits defeat to
+      the product it is reviewing.
 
 The validate() helper re-checks every one of those facts,
 both before writing and again on the bytes read back.
@@ -77,14 +86,14 @@ TEXT_ENCODING = "utf-8"
 
 # --- Content constants ---
 REVIEW_OPENING = "Five stars:"
-GLOW_DETAIL = "glows all night watching me sleep"
-SHRIEK_DETAIL = "shrieks at 6:30 like I owe it money"
-SNOOZE_DETAIL = "snooze only rents me nine minutes at a time"
+BUTTON_DETAIL = "the snooze button is worn smooth"
+SHRIEK_DETAIL = "the 6:30 shriek is not"
+SCOREBOARD_TURN = "only one of us is winning, and it is not me"
 
 ENTRY = (
-    "Five stars: it glows all night watching me sleep, "
-    "then shrieks at 6:30 like I owe it money; "
-    "snooze only rents me nine minutes at a time."
+    "Five stars: the snooze button is worn smooth, "
+    "the 6:30 shriek is not; "
+    "only one of us is winning, and it is not me."
 )
 
 
@@ -102,25 +111,23 @@ def validate(text):
     assert text.encode(TEXT_ENCODING).decode(TEXT_ENCODING) == text
     # Criterion 1: review form, about this clock.
     assert text.startswith(REVIEW_OPENING)
-    # Criterion 3: all three judge-named details present.
-    assert GLOW_DETAIL in text
+    # Criterion 3: both judge-named details present.
+    assert BUTTON_DETAIL in text
     assert SHRIEK_DETAIL in text
-    assert SNOOZE_DETAIL in text
-    # Criteria 2 and 4: the turns arrive in order, glow
-    # first, shriek second, rental punchline last.
-    assert text.index(GLOW_DETAIL) < text.index(SHRIEK_DETAIL)
-    assert text.index(SHRIEK_DETAIL) < text.index(SNOOZE_DETAIL)
-    assert text.endswith("at a time.")
-    # Criterion 5: no stock Monday gag, no links.
+    # Criteria 2 and 4: button first, shriek second,
+    # scoreboard punchline last.
+    assert text.index(BUTTON_DETAIL) < text.index(SHRIEK_DETAIL)
+    assert text.index(SHRIEK_DETAIL) < text.index(SCOREBOARD_TURN)
+    assert text.endswith("it is not me.")
+    # Criterion 5: no saturated nine-minute rental frame,
+    # no stock Monday gag, no links.
+    assert "nine minutes" not in text and "rents" not in text
     assert "Monday" not in text
     assert "http" not in text and "www." not in text
     # Second-pass hardening (added after the first local
     # run): the review must read in one bleary breath, so
-    # lock the word count as well as the character count,
-    # and require the debt metaphor to stay a metaphor —
-    # no literal money amount may creep in.
-    assert len(text.split()) <= 30, len(text.split())
-    assert "$" not in text and "owe it money" in text
+    # lock the word count as well as the character count.
+    assert len(text.split()) <= 26, len(text.split())
     return text
 
 
