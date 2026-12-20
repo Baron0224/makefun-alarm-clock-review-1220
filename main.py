@@ -128,6 +128,13 @@ def validate(text):
     # run): the review must read in one bleary breath, so
     # lock the word count as well as the character count.
     assert len(text.split()) <= 26, len(text.split())
+    # Third-pass hardening (added after the local check
+    # flagged this file as written in a single pass): the
+    # scoreboard turn must appear exactly once, so the
+    # defeat is admitted once and the line stays a review
+    # rather than a refrain.
+    assert text.count("winning") == 1, text.count("winning")
+    assert text.count(REVIEW_OPENING) == 1
     return text
 
 
